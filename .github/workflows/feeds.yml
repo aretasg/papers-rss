@@ -1,0 +1,29 @@
+name: Update feeds
+on:
+  schedule:
+    - cron: "17 5 * * *"  # daily, 05:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [biorxiv_feeds.py, .github/workflows/feeds.yml]
+
+permissions:
+  contents: write
+
+concurrency: feeds
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 biorxiv_feeds.py
+      - name: Commit changed feeds
+        run: |
+          git add people.xml topics.xml
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update feeds"
+          git push
