@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency: feeds
 
@@ -16,6 +18,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: github-pages
     steps:
       - uses: actions/checkout@v7
       - run: python3 biorxiv_feeds.py
@@ -27,3 +30,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update feeds"
           git push
+      - run: mkdir site && cp people.xml topics.xml site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
